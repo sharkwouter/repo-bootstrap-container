@@ -5,7 +5,7 @@ ENV BUILD_ROOT="/build-root"
 ENV PATH="${PATH}:${BUILD_ROOT}/bin"
 
 # Install additional build tools
-RUN pacman -Syu --noconfirm --noprogressbar cmake meson ninja
+RUN pacman -Syu --noconfirm --noprogressbar cmake meson ninja git
 
 COPY pacman.conf /etc/pacman.conf
 
