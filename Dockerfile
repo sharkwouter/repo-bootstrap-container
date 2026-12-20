@@ -1,24 +1,15 @@
-FROM alpine:latest
+FROM archlinux:base-devel
 
-ENV PSVITADEV="/psvitadev"
-ENV PATH="${PATH}:/psvitadev/bin"
+# The build root would be where the system is installed to keep it separated from 
+ENV BUILD_ROOT="/build-env"
+ENV PATH="${PATH}:${BUILD_ROOT}/bin"
 
-RUN apk add bash python3 sudo gcc binutils cmake pkgconf g++ make curl meson ninja curl-dev openssl-dev libarchive-tools libarchive-dev gpgme-dev git pacman
-RUN git clone https://github.com/sharkwouter/pspdev-builder-test.git
-RUN cd pspdev-builder-test/main/psv-pacman && \
-    export CARCH="$(./get-arch)" &&\
-    makepkg -p PSPBUILD && \
-    mkdir -p "${PSVITADEV}/{var/lib/pacman,var/cache/pacman/pkg,etc/pacman.d/gnupg,var/log,share/libalpm/hooks}" && \
-    pacman \
-    --root "${PSVITADEV}" \
-    --dbpath "${PSVITADEV}/var/lib/pacman" \
-    --config "${PSVITADEV}/etc/pacman.conf" \
-    --cachedir "${PSVITADEV}/var/cache/pacman/pkg" \
-    --gpgdir "${PSVITADEV}/etc/pacman.d/gnupg/" \
-    --logfile "${PSVITADEV}/var/log/pacman.log" \
-    --hookdir "${PSVITADEV}/share/libalpm/hooks" \
-    --hookdir "${PSVITADEV}/etc/pacman.d/hooks" \
-    --arch "${CARCH}" \
-    -U "$(makepkg -p PSPBUILD --packagelist)"
-    
-    
+# Install additional build tools
+RUN pacman -Syu --noconfirm --noprogressbar cmake meson ninja
+
+COPY pacman.conf /etc/pacman.conf
+
+# Setup pacman for installing in build environment
+RUN mkdir -p "${BUILD_ROOT}/{var/lib/pacman,var/cache/pacman/pkg,etc/pacman.d/gnupg,var/log,share/libalpm/hooks}" && \
+    envsubst < /etc/pacman.conf > /etc/pacman.conf.new && \
+    mv /etc/pacman.conf.new /etc/pacman.conf
