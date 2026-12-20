@@ -10,7 +10,7 @@ RUN pacman -Syu --noconfirm --noprogressbar cmake meson ninja git
 COPY pacman.conf /etc/pacman.conf
 
 # Setup pacman for installing in build environment
-RUN mkdir -p "${BUILD_ROOT}/{var/lib/pacman,var/cache/pacman/pkg,etc/pacman.d/gnupg,var/log,share/libalpm/hooks}" && \
+RUN mkdir -p ${BUILD_ROOT}/{var/lib/pacman,var/cache/pacman/pkg,etc/pacman.d/gnupg,var/log,share/libalpm/hooks} && \
     envsubst < /etc/pacman.conf > /etc/pacman.conf.new && \
     mv /etc/pacman.conf.new /etc/pacman.conf && \
     useradd -M builder && \
