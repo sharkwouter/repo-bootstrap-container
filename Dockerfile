@@ -13,5 +13,6 @@ COPY pacman.conf /etc/pacman.conf
 RUN mkdir -p ${BUILD_ROOT}/{var/lib/pacman,var/cache/pacman/pkg,etc/pacman.d/gnupg,var/log,share/libalpm/hooks} && \
     envsubst < /etc/pacman.conf > /etc/pacman.conf.new && \
     mv /etc/pacman.conf.new /etc/pacman.conf && \
+    sed -i '/OPTIONS=/s/ debug / !debug /g' /etc/makepkg.conf && \
     useradd -M builder && \
     echo "builder ALL=(ALL:ALL) NOPASSWD: ALL" >> /etc/sudoers.d/builder 
